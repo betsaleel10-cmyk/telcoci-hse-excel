@@ -7,6 +7,8 @@ recommandations pour la direction.
 **▶ [Voir le bilan sécurité en ligne](https://betsaleel10-cmyk.github.io/telcoci-hse-excel/dashboard-analyse.html)** ·
 **[Voir le registre des non-conformités](https://betsaleel10-cmyk.github.io/telcoci-hse-excel/audit-report.html)**
 
+📊 **[Ouvrir le classeur `HSE_Analyse_Complete.xlsx` sur Google Drive](https://drive.google.com/file/d/1dr45jMlp1Ec0xYluenoLhXBwPS6SzJoY/view)** — consultable dans le navigateur, sans Excel.
+
 > 🔒 **Données anonymisées.** Ce projet s'appuie sur un cas réel. Le client est renommé « TelcoCI », les
 > sous-traitants « Fournisseur A » à « Fournisseur R », et les noms de personnes, chemins de fichiers et
 > métadonnées ont été retirés. Les indicateurs et les formules sont conservés à l'identique.
