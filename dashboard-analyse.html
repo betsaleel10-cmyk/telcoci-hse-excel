@@ -1,0 +1,524 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilan Sécurité S23–S35</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --page:#f9f9f7; --surface:#fcfcfb; --surface-2:#f1f0ec;
+    --ink:#0b0b0b; --ink-soft:#52514e; --ink-muted:#898781;
+    --line:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+    --series-1:#2a78d6; --series-2:#eb6834;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+    --good-soft:#e3f5e3; --warning-soft:#fdf1d8; --critical-soft:#fadedb;
+    --accent:#2a78d6; --accent-soft:#e5eefb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page:#0d0d0d; --surface:#1a1a19; --surface-2:#222220;
+      --ink:#ffffff; --ink-soft:#c3c2b7; --ink-muted:#898781;
+      --line:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+      --series-1:#3987e5; --series-2:#d95926;
+      --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#e66767;
+      --good-soft:#123018; --warning-soft:#3a2c11; --critical-soft:#3a1c18;
+      --accent:#3987e5; --accent-soft:#152840;
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0d0d0d; --surface:#1a1a19; --surface-2:#222220;
+    --ink:#ffffff; --ink-soft:#c3c2b7; --ink-muted:#898781;
+    --line:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --series-1:#3987e5; --series-2:#d95926;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#e66767;
+    --good-soft:#123018; --warning-soft:#3a2c11; --critical-soft:#3a1c18;
+    --accent:#3987e5; --accent-soft:#152840;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--page); color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:15px; line-height:1.55; padding-inline:20px;
+  }
+  .wrap{max-width:1080px; margin:0 auto;}
+  .mono{font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums;}
+  h1,h2,h3{font-family:"IBM Plex Sans", sans-serif;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{padding-block:36px 20px;}
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--accent);
+  }
+  h1{font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight:700; letter-spacing:-.01em; text-wrap:balance; margin:10px 0 8px;}
+  .masthead p{color:var(--ink-soft); max-width:70ch; margin:0;}
+
+  .banner{
+    margin-top:20px; padding:14px 18px; border-radius:10px;
+    background:var(--warning-soft); border:1px solid var(--border);
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .banner .ico{font-size:20px; line-height:1;}
+  .banner b{color:var(--ink);}
+  .banner span{color:var(--ink-soft); font-size:.92rem;}
+
+  /* ---------- Stat tiles ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; margin-top:22px;
+  }
+  .stat{background:var(--surface); padding:16px; display:flex; flex-direction:column; gap:4px;}
+  .stat b{font-size:1.7rem; font-weight:700;}
+  .stat span{font-size:.78rem; color:var(--ink-muted); letter-spacing:.01em;}
+  .stat small{font-size:.72rem; color:var(--ink-muted);}
+
+  /* ---------- Section shell ---------- */
+  section{margin-top:40px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap;}
+  .section-head h2{font-size:1.2rem; font-weight:700; margin:0;}
+  .section-head .note{font-size:.82rem; color:var(--ink-muted);}
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px;
+  }
+
+  /* ---------- Line chart ---------- */
+  .chart-wrap{position:relative;}
+  svg.chart{width:100%; height:auto; display:block; overflow:visible;}
+  .grid-line{stroke:var(--line); stroke-width:1;}
+  .axis-text{fill:var(--ink-muted); font-family:"IBM Plex Mono",monospace; font-size:9px;}
+  .series-line{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  .end-dot{stroke:var(--surface); stroke-width:2;}
+  .end-label{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600;}
+  .hit{fill:transparent;}
+  .crosshair{stroke:var(--axis); stroke-width:1; display:none; pointer-events:none;}
+  .legend{display:flex; gap:18px; margin-top:6px; flex-wrap:wrap;}
+  .legend-item{display:flex; align-items:center; gap:6px; font-size:.82rem; color:var(--ink-soft);}
+  .legend-swatch{width:14px; height:2px; border-radius:1px;}
+  .tooltip{
+    position:absolute; pointer-events:none; background:var(--ink); color:var(--page);
+    padding:8px 10px; border-radius:6px; font-size:.78rem; line-height:1.5;
+    transform:translate(-50%,-115%); white-space:nowrap; opacity:0; transition:opacity .1s;
+    z-index:5;
+  }
+  .tooltip b{font-family:"IBM Plex Mono",monospace;}
+
+  /* ---------- Scorecard table ---------- */
+  .tablewrap{overflow-x:auto;}
+  table.scorecard{width:100%; border-collapse:collapse; min-width:680px;}
+  table.scorecard th, table.scorecard td{
+    padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle;
+  }
+  table.scorecard th{
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); font-weight:600;
+  }
+  table.scorecard td.supplier{font-weight:600; white-space:nowrap;}
+  table.scorecard td.supplier .sub{display:block; font-weight:400; font-size:.72rem; color:var(--ink-muted);}
+  .meter{display:flex; align-items:center; gap:8px; min-width:120px;}
+  .meter-track{flex:1; height:8px; border-radius:4px; background:var(--line); overflow:hidden;}
+  .meter-fill{height:100%; border-radius:4px;}
+  .meter-val{font-family:"IBM Plex Mono",monospace; font-size:.8rem; min-width:38px; text-align:right;}
+  .fill-good{background:var(--good);}
+  .fill-warning{background:var(--warning);}
+  .fill-critical{background:var(--critical);}
+  .flag{color:var(--critical); font-weight:600;}
+  .rank{font-family:"IBM Plex Mono",monospace; color:var(--ink-muted); font-size:.8rem;}
+
+  /* ---------- Risk callouts ---------- */
+  .risks{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+  .risk{
+    border:1px solid var(--line); border-left:3px solid var(--critical);
+    border-radius:0 10px 10px 0; padding:14px 16px; background:var(--surface);
+  }
+  .risk.warn{border-left-color:var(--warning);}
+  .risk .kicker{
+    display:flex; align-items:center; gap:6px; font-family:"IBM Plex Mono",monospace;
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--critical); margin-bottom:6px;
+  }
+  .risk.warn .kicker{color:var(--warning);}
+  .risk h3{margin:0 0 6px; font-size:.98rem;}
+  .risk p{margin:0; font-size:.86rem; color:var(--ink-soft);}
+
+  /* ---------- Data notes ---------- */
+  .notes{display:flex; flex-direction:column; gap:10px;}
+  .notes .n{display:flex; gap:10px; font-size:.86rem; color:var(--ink-soft);}
+  .notes .n .dot{width:6px; height:6px; border-radius:50%; background:var(--ink-muted); margin-top:7px; flex-shrink:0;}
+
+  /* ---------- Recommendations ---------- */
+  ol.reco{list-style:none; padding:0; margin:0; counter-reset:reco;}
+  ol.reco li{
+    counter-increment:reco; display:grid; grid-template-columns:34px 1fr; gap:14px;
+    padding:16px 0; border-bottom:1px solid var(--line);
+  }
+  ol.reco li:last-child{border-bottom:none;}
+  ol.reco li::before{
+    content:counter(reco,decimal-leading-zero); font-family:"IBM Plex Mono",monospace;
+    font-weight:700; font-size:1.1rem; color:var(--accent);
+  }
+  ol.reco h3{margin:0 0 4px; font-size:1rem;}
+  ol.reco p{margin:0; color:var(--ink-soft); font-size:.9rem;}
+  ol.reco .meta{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .pill{
+    font-family:"IBM Plex Mono",monospace; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em;
+    padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink-soft);
+  }
+  .pill.p1{background:var(--critical-soft); color:var(--critical);}
+  .pill.p2{background:var(--warning-soft); color:var(--warning);}
+
+  footer{margin-top:44px; padding-block:24px 40px; border-top:1px solid var(--line); color:var(--ink-muted); font-size:.82rem;}
+  footer p{max-width:70ch; margin:0 0 8px;}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .meter{min-width:90px;}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="eyebrow">Analyse HSE · Sous-traitants TelcoCI CI/Abidjan</span>
+    <h1>Bilan Sécurité S23–S35</h1>
+    <p>Sécurité routière et travail en hauteur, 10 fournisseurs, à partir des données corrigées de
+      <span class="mono">HSE_Dashboard_corrige.xlsx</span>. Analyse produite pour arbitrage direction.</p>
+
+    <div class="banner">
+      <span class="ico">⚠️</span>
+      <div>
+        <b>Couverture des données : 13 semaines sur 22 (59 %).</b>
+        <span> Le reporting hebdomadaire, actif de S23 à S35 (juin–août), s'est arrêté pour l'ensemble des
+        fournisseurs après le 31 août — plus aucune remontée jusqu'à S44. Cette analyse porte donc sur la
+        seule période où des données existent réellement ; au-delà, la direction n'a aujourd'hui aucune visibilité.</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <b class="mono">82,0 %</b>
+        <span>Conformité conducteurs (moy.)</span>
+      </div>
+      <div class="stat">
+        <b class="mono">51,2 %*</b>
+        <span>Conformité véhicules (moy.)</span>
+        <small>*indicateur partiel — voir notes</small>
+      </div>
+      <div class="stat">
+        <b class="mono">202 670 km</b>
+        <span>Distance parcourue, S23–S35</span>
+      </div>
+      <div class="stat">
+        <b class="mono">10</b>
+        <span>Fournisseurs suivis</span>
+        <small>dont 2 avec &lt; 3 semaines de données</small>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== TREND CHART ===================== -->
+  <section>
+    <div class="section-head">
+      <h2>Tendance hebdomadaire — conformité véhicules &amp; conducteurs</h2>
+      <span class="note">Semaines actives uniquement (n=86 lignes-fournisseur)</span>
+    </div>
+    <div class="card">
+      <div class="chart-wrap" id="chartWrap">
+        <svg class="chart" viewBox="0 0 646 220" id="trendChart">
+          <!-- gridlines -->
+          <line class="grid-line" x1="36" x2="588" y1="192" y2="192"/>
+          <line class="grid-line" x1="36" x2="588" y1="147" y2="147"/>
+          <line class="grid-line" x1="36" x2="588" y1="102" y2="102"/>
+          <line class="grid-line" x1="36" x2="588" y1="57"  y2="57"/>
+          <line class="grid-line" x1="36" x2="588" y1="12"  y2="12"/>
+          <text class="axis-text" x="30" y="195" text-anchor="end">0</text>
+          <text class="axis-text" x="30" y="150" text-anchor="end">25</text>
+          <text class="axis-text" x="30" y="105" text-anchor="end">50</text>
+          <text class="axis-text" x="30" y="60"  text-anchor="end">75</text>
+          <text class="axis-text" x="30" y="15"  text-anchor="end">100</text>
+
+          <text class="axis-text" x="36"  y="208" text-anchor="middle">S23</text>
+          <text class="axis-text" x="220" y="208" text-anchor="middle">S27</text>
+          <text class="axis-text" x="404" y="208" text-anchor="middle">S31</text>
+          <text class="axis-text" x="588" y="208" text-anchor="middle">S35</text>
+
+          <polyline class="series-line" stroke="var(--series-1)"
+            points="36,111 82,111 128,109.6 174,103.8 220,102 266,102 312,102 358,102 404,102 450,102 496,102 542,82.6 588,67.6"/>
+          <polyline class="series-line" stroke="var(--series-2)"
+            points="36,64.0 82,48.0 128,42.1 174,42.1 220,29.1 266,32.0 312,32.0 358,51.4 404,47.3 450,53.8 496,44.8 542,47.1 588,43.1"/>
+
+          <circle class="end-dot" cx="588" cy="67.6" r="4" fill="var(--series-1)"/>
+          <circle class="end-dot" cx="588" cy="43.1" r="4" fill="var(--series-2)"/>
+          <text class="end-label" x="594" y="70.6"  fill="var(--series-1)">69,1 %</text>
+          <text class="end-label" x="594" y="40.1"  fill="var(--series-2)">82,7 %</text>
+
+          <line class="crosshair" id="crosshair" x1="0" x2="0" y1="12" y2="192"/>
+          <g id="hits"></g>
+        </svg>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>% Vehicle Compliance</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>% Drivers Compliance</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ROAD SAFETY SCORECARD ===================== -->
+  <section>
+    <div class="section-head">
+      <h2>Classement fournisseurs — Sécurité routière</h2>
+      <span class="note">Moyennes sur semaines actives · trié par score composite</span>
+    </div>
+    <div class="card">
+      <div class="tablewrap">
+        <table class="scorecard" id="rsTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Fournisseur</th><th>Règles TelcoCI</th><th>Conduite défensive</th>
+              <th>Aptitude médicale</th><th>Permis véhicule</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== W@H SCORECARD ===================== -->
+  <section>
+    <div class="section-head">
+      <h2>Classement fournisseurs — Travail en hauteur</h2>
+      <span class="note">Moyennes sur semaines actives · trié par formation secours</span>
+    </div>
+    <div class="card">
+      <div class="tablewrap">
+        <table class="scorecard" id="wahTable">
+          <thead>
+            <tr><th>Fournisseur</th><th>Formation secours</th><th>Formation TelcoCI W@H</th><th>Harnais conformes</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RISK CALLOUTS ===================== -->
+  <section>
+    <div class="section-head"><h2>Points d'attention prioritaires</h2></div>
+    <div class="risks">
+      <div class="risk">
+        <div class="kicker">● Critique</div>
+        <h3>Formation secours en hauteur absente chez 3 fournisseurs actifs sur 9</h3>
+        <p>Fournisseur D, Fournisseur E et Fournisseur A affichent <strong>0 % de riggers formés au secours</strong> alors qu'ils
+          mènent des activités de levage et de travail en hauteur chaque semaine.</p>
+      </div>
+      <div class="risk">
+        <div class="kicker">● Critique</div>
+        <h3>Fournisseur A : fournisseur le moins performant du panel</h3>
+        <p>Score composite le plus bas (54,0). Formation « TelcoCI Road Safety Rules » à seulement
+          <strong>34,8 %</strong> et aptitude médicale à <strong>25,8 %</strong>, malgré un parc véhicules
+          irréprochable (licence, IVMS à 100 %).</p>
+      </div>
+      <div class="risk warn">
+        <div class="kicker">● Vigilance</div>
+        <h3>Exposition à la fatigue routière — trajets &gt; 200 km</h3>
+        <p>57,8 % des trajets de Fournisseur C et 58,5 % de ceux de Fournisseur D dépassent 200 km, contre 0–15 % ailleurs —
+          un facteur de risque accident directement lié à la fatigue au volant.</p>
+      </div>
+      <div class="risk warn">
+        <div class="kicker">● Vigilance</div>
+        <h3>Fournisseur B : levage lourd et couverture secours partielle</h3>
+        <p>58,6 % des activités de levage dépassent 50 kg, la proportion la plus élevée du panel, pour un taux
+          de formation secours de seulement 54 %.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DATA QUALITY NOTES ===================== -->
+  <section>
+    <div class="section-head"><h2>Notes méthodologiques</h2></div>
+    <div class="card notes">
+      <div class="n"><span class="dot"></span><span><strong>« % Vehicle Compliance »</strong> plafonne structurellement autour de 50 % pour tous les fournisseurs :
+        le champ « % Vehicle inspected » qui entre dans son calcul n'a jamais été renseigné sur toute la période.
+        Cet indicateur doit être lu comme directionnel, pas comme un taux réel de conformité.</span></div>
+      <div class="n"><span class="dot"></span><span><strong>« % First Aid Training » (conducteurs)</strong> n'est renseigné que sur 4 lignes sur 103 : trop peu
+        de données pour en tirer une conclusion, il a été exclu de cette analyse.</span></div>
+      <div class="n"><span class="dot"></span><span><strong>Fournisseur C</strong> n'a remonté des données de flotte que 5 semaines sur les 22 où son nom apparaît
+        (reporting intermittent) ; <strong>Fournisseur H</strong> et <strong>Fournisseur I</strong> n'ont que 2 semaines de données chacun —
+        leurs résultats sont indicatifs, pas statistiquement robustes.</span></div>
+      <div class="n"><span class="dot"></span><span>Cette analyse s'appuie sur le fichier corrigé : 3 erreurs de formule propres au Fournisseur C
+        ont été détectées et réparées pendant les travaux (facteur ×100 manquant ou en trop, référence de date décalée),
+        et 9 valeurs de riggers « formés » supérieures à l'effectif déclaré ont été plafonnées.</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== RECOMMENDATIONS ===================== -->
+  <section>
+    <div class="section-head"><h2>Recommandations à la direction</h2></div>
+    <div class="card">
+      <ol class="reco">
+        <li>
+          <div>
+            <h3>Relancer immédiatement la remontée hebdomadaire de données</h3>
+            <p>Aucune donnée n'a été collectée depuis fin août sur l'ensemble des 10 fournisseurs. La direction
+              pilote aujourd'hui sa politique HSE à l'aveugle sur plus de 40 % de la période de suivi.</p>
+            <div class="meta"><span class="pill p1">Priorité 1</span><span class="pill">Owner : coordination HSE</span></div>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Rendre la formation secours en hauteur obligatoire avant toute activité de levage</h3>
+            <p>Suspendre les activités de travail en hauteur chez Fournisseur D, Fournisseur E et Fournisseur A tant qu'au moins un
+              rigger formé au secours n'est pas présent sur site.</p>
+            <div class="meta"><span class="pill p1">Priorité 1</span><span class="pill">Owner : HSE terrain</span></div>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Ouvrir un plan de mise à niveau pour Fournisseur A</h3>
+            <p>Cibler la formation « TelcoCI Road Safety Rules » et le suivi médical des conducteurs — les deux
+              indicateurs qui expliquent son classement en dernière position.</p>
+            <div class="meta"><span class="pill p2">Priorité 2</span><span class="pill">Owner : QHSE fournisseur</span></div>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Encadrer les trajets longue distance chez Fournisseur C et Fournisseur D</h3>
+            <p>Introduire une règle de repos obligatoire ou de relais conducteur au-delà de 200 km, et suivre
+              spécifiquement le taux d'incidents sur ces trajets.</p>
+            <div class="meta"><span class="pill p2">Priorité 2</span><span class="pill">Owner : exploitation flotte</span></div>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Fiabiliser l'indicateur « % Vehicle Compliance »</h3>
+            <p>Rendre le champ « % Vehicle inspected » obligatoire dans le formulaire de collecte : c'est le seul
+              blocage empêchant cet indicateur de refléter une conformité réelle plutôt qu'un plafond de calcul.</p>
+            <div class="meta"><span class="pill">Priorité 3</span><span class="pill">Owner : data / reporting HSE</span></div>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Statuer sur les 8 fournisseurs référencés mais inactifs</h3>
+            <p>Fournisseur J, Fournisseur K, Fournisseur L, Fournisseur M, Fournisseur N, Fournisseur O, Fournisseur Q et Fournisseur P figurent dans la liste de
+              référence sans avoir jamais transmis de données : les solliciter formellement ou les retirer du périmètre de suivi.</p>
+            <div class="meta"><span class="pill">Priorité 3</span><span class="pill">Owner : coordination HSE</span></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <p>Source : HSE_Dashboard_corrige.xlsx (Road_Safety_Data_Sheet, W@H_Data_Sheet), semaines 23 à 35.
+      Moyennes calculées sur les lignes à activité non nulle ; les semaines sans véhicule ni rigger déclaré
+      sont exclues du calcul des taux pour ne pas les tirer artificiellement vers le bas.</p>
+    <p>Analyse produite le 16/09/2026.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // ---------------- Road Safety scorecard ----------------
+  var rs = [
+    {n:'Fournisseur F', wk:11, client:100.0, def:12.4, med:100.0, lic:94.5, score:76.3},
+    {n:'Fournisseur H',        wk:2,  client:100.0, def:100.0, med:100.0, lic:100.0, score:75.0, small:true},
+    {n:'Fournisseur G',       wk:5,  client:100.0, def:100.0, med:100.0, lic:100.0, score:75.0},
+    {n:'Fournisseur R',         wk:12, client:100.0, def:100.0, med:100.0, lic:100.0, score:74.7},
+    {n:'Fournisseur B',      wk:13, client:100.0, def:7.7,   med:84.6,  lic:92.3,  score:73.4},
+    {n:'Fournisseur C',        wk:5,  client:87.2,  def:40.8,  med:56.5,  lic:91.7,  score:66.6, small:true},
+    {n:'Fournisseur D',          wk:13, client:99.1,  def:46.6,  med:7.7,   lic:99.3,  score:59.2},
+    {n:'Fournisseur E',       wk:12, client:100.0, def:0.0,   med:0.0,   lic:100.0, score:58.3},
+    {n:'Fournisseur I',         wk:2,  client:0.0,   def:0.0,   med:87.5,  lic:100.0, score:56.2, small:true},
+    {n:'Fournisseur A',        wk:11, client:34.8,  def:100.0, med:25.8,  lic:100.0, score:54.0},
+  ];
+
+  function band(v){ return v>=80?'good':(v>=50?'warning':'critical'); }
+  function meter(v){
+    var b = band(v);
+    // a true zero renders as a full alarm bar - an empty track at 0% width is invisible and easy to miss
+    var width = v===0 ? 100 : v;
+    var cls = v===0 ? 'flag' : 'mono';
+    return '<div class="meter"><div class="meter-track"><div class="meter-fill fill-'+b+'" style="width:'+width+'%"></div></div>'
+      + '<span class="meter-val '+cls+'">'+v.toFixed(1).replace('.',',')+'%</span></div>';
+  }
+
+  var rsBody = document.querySelector('#rsTable tbody');
+  rs.forEach(function(d, i){
+    var tr = document.createElement('tr');
+    var subLabel = d.small ? '<span class="sub">'+d.wk+' semaines de données — échantillon limité</span>' : '<span class="sub">'+d.wk+' semaines actives</span>';
+    tr.innerHTML =
+      '<td class="rank">'+(i+1)+'</td>'+
+      '<td class="supplier">'+d.n+subLabel+'</td>'+
+      '<td>'+meter(d.client)+'</td>'+
+      '<td>'+meter(d.def)+'</td>'+
+      '<td>'+meter(d.med)+'</td>'+
+      '<td>'+meter(d.lic)+'</td>';
+    rsBody.appendChild(tr);
+  });
+
+  // ---------------- W@H scorecard ----------------
+  var wah = [
+    {n:'Fournisseur D', secours:0.0, client:100.0, harn:100.0},
+    {n:'Fournisseur E', secours:0.0, client:90.6, harn:87.5},
+    {n:'Fournisseur A', secours:0.0, client:100.0, harn:100.0},
+    {n:'Fournisseur C', secours:46.8, client:100.0, harn:100.0},
+    {n:'Fournisseur B', secours:54.0, client:95.8, harn:100.0},
+    {n:'Fournisseur F', secours:100.0, client:100.0, harn:100.0},
+    {n:'Fournisseur G', secours:100.0, client:100.0, harn:100.0},
+    {n:'Fournisseur I', secours:100.0, client:100.0, harn:100.0},
+    {n:'Fournisseur R', secours:100.0, client:100.0, harn:100.0},
+  ];
+  var wahBody = document.querySelector('#wahTable tbody');
+  wah.forEach(function(d){
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="supplier">'+d.n+'</td>'+
+      '<td>'+meter(d.secours)+'</td>'+
+      '<td>'+meter(d.client)+'</td>'+
+      '<td>'+meter(d.harn)+'</td>';
+    wahBody.appendChild(tr);
+  });
+
+  // ---------------- Trend chart hover ----------------
+  var weeks = [23,24,25,26,27,28,29,30,31,32,33,34,35];
+  var vx = [36,82,128,174,220,266,312,358,404,450,496,542,588];
+  var veh = [45.0,45.0,45.8,49.0,50.0,50.0,50.0,50.0,50.0,50.0,50.0,60.8,69.1];
+  var cond = [71.1,80.0,83.3,83.3,90.5,88.9,88.9,78.1,80.4,76.8,81.8,80.5,82.7];
+
+  var svg = document.getElementById('trendChart');
+  var hits = document.getElementById('hits');
+  var tooltip = document.getElementById('tooltip');
+  var crosshair = document.getElementById('crosshair');
+  var wrap = document.getElementById('chartWrap');
+
+  vx.forEach(function(x, i){
+    var rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    var left = i===0 ? 12 : (vx[i-1]+x)/2;
+    var right = i===vx.length-1 ? 600 : (vx[i+1]+x)/2;
+    rect.setAttribute('x', left);
+    rect.setAttribute('y', 0);
+    rect.setAttribute('width', right-left);
+    rect.setAttribute('height', 220);
+    rect.setAttribute('class','hit');
+    rect.addEventListener('mouseenter', function(){
+      crosshair.style.display='block';
+      crosshair.setAttribute('x1', x); crosshair.setAttribute('x2', x);
+      var pctBox = svg.getBoundingClientRect();
+      var wrapBox = wrap.getBoundingClientRect();
+      var scale = pctBox.width/600;
+      tooltip.style.left = (pctBox.left - wrapBox.left + x*scale) + 'px';
+      tooltip.style.top = '90px';
+      tooltip.innerHTML = 'Semaine <b>S'+weeks[i]+'</b><br>Véhicules : <b>'+veh[i].toFixed(1).replace('.',',')+'%</b><br>Conducteurs : <b>'+cond[i].toFixed(1).replace('.',',')+'%</b>';
+      tooltip.style.opacity = 1;
+    });
+    rect.addEventListener('mouseleave', function(){
+      crosshair.style.display='none';
+      tooltip.style.opacity = 0;
+    });
+    hits.appendChild(rect);
+  });
+})();
+</script>
